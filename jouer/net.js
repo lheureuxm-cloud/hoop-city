@@ -1,7 +1,7 @@
 // Online play over the page's shared room: presence only (absolute state), so a lost message never matters.
 import { clean } from './cat.js';
 import { tidyBuild } from './build.js';
-export const VER = 6;                                                   // both players must run the same version of the game
+export const VER = 7;                                                   // both players must run the same version of the game
 const CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', rid = (n = 4) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => CODE[b % CODE.length]).join('');
 export const cleanCode = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
 export const newCode = () => rid(4);
@@ -21,13 +21,13 @@ const why = e => e?.code === 'not_permitted' || e?.code === 'not_granted' || e?.
 export class Link {
   constructor(name, prof, on) { this.name = name; this.prof = prof; this.on = on; this.t0 = Date.now(); this.id = rid(8); this.other = null; this.live = false; this.dead = false; this.q = 0; this.last = 0; this.seen = 0; this.game = 0; this.state = {}; }
   async join() {
-    let R; try { R = await net.room.join(this.name); } catch (e) { if (!this.dead) this.on.error(why(e)); return; } if (this.dead) return R.leave(); this.R = R; this.joined = Date.now(); this.send({ hc: VER, id: this.id, t0: this.t0, nm: this.prof.name, lk: this.prof.look, bd: this.prof.build, mp: this.prof.map, rd: 0, gm: 0 });
+    let R; try { R = await net.room.join(this.name); } catch (e) { if (!this.dead) this.on.error(why(e)); return; } if (this.dead) return R.leave(); this.R = R; this.joined = Date.now(); this.send({ hc: VER, id: this.id, t0: this.t0, nm: this.prof.name, lk: this.prof.look, bd: this.prof.build, mp: this.prof.map, gy: this.prof.gym || null, ho: this.prof.host ? 1 : 0, rd: 0, gm: 0 });
     this.stop = R.onPeers(c => this.peers(c.peers), e => { if (!this.dead) { this.close(); this.on.error(why(e)); } }); this.beat = setInterval(() => this.tick(), 500); this.on.wait?.();
   }
   send(o) { Object.assign(this.state, o); this.R?.presence(o).catch(() => {}); }
   peers(list) {
     if (this.dead) return; if (!list.some(p => p.sameTab)) return; const P = list.filter(p => p.kind !== 'agent' && (p.sameTab || p.presence?.hc === VER && p.presence.bye !== 1 && ID(p.presence.id) && net.ok(p))).map(p => ({ p, id: p.sameTab ? this.id : p.presence.id, t: p.sameTab ? this.t0 : +p.presence.t0 || 0 })).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1)).map(o => o.p), i = P.findIndex(p => p.sameTab);
-    const taken = p => p?.presence.op && p.presence.op !== this.id; if (!this.other) { const o = P[1 - i]; if (i > 1 || taken(o)) { if (!this.fullT) this.fullT = Date.now(); return; } this.fullT = 0; if (!o || !alive(o, 12000) || Date.now() - this.joined < 1300) return; this.other = o.presence.id; this.boss = this.id < this.other; this.send({ op: this.other }); this.seen = Date.now(); this.on.found({ name: nick(o.presence.nm) || 'Adversaire', look: clean(o.presence.lk), build: tidyBuild(o.presence.bd), by: o.by, id: this.other, map: o.presence.mp, first: i > 0 }); }
+    const taken = p => p?.presence.op && p.presence.op !== this.id; if (!this.other) { const o = P[1 - i]; if (i > 1 || taken(o)) { if (!this.fullT) this.fullT = Date.now(); return; } this.fullT = 0; if (!o || !alive(o, 12000) || Date.now() - this.joined < 1300) return; this.other = o.presence.id; this.boss = this.id < this.other; this.send({ op: this.other }); this.seen = Date.now(); this.on.found({ name: nick(o.presence.nm) || 'Adversaire', look: clean(o.presence.lk), build: tidyBuild(o.presence.bd), by: o.by, id: this.other, map: o.presence.mp, gym: o.presence.gy, host: o.presence.ho === 1, first: i > 0 }); }
     const o = list.filter(p => !p.sameTab && p.presence?.id === this.other).sort((a, b) => b.updatedAt - a.updatedAt)[0]; if (!o) { if (!this.goneT) this.goneT = Date.now(); return; } this.goneT = 0; if (o.updatedAt !== this.stamp) { this.stamp = o.updatedAt; this.seen = Date.now(); }
     const d = o.presence; if (!net.ok(o)) return this.lose(); if (!this.live && taken(o)) { this.close(); return this.on.full(); } this.rd = +d.rd || 0; this.gm = +d.gm || 0; if (d.bye === 1) return this.lose(); if (d.k && typeof d.k === 'object') this.on.data(d.k); this.check();
   }

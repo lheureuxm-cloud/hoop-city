@@ -52,7 +52,7 @@ export const pack = b => [POS.findIndex(q => q.id === b.p), b.h, b.kg, b.ws, ...
 export const TIERS = ['', 'Bronze', 'Argent', 'Or', 'Hall of Fame', 'Légende']; const STEP = [70, 80, 88, 94, 98];
 export const BADGES = [
   ['sniper', 'Sniper', ['tre'], 'Une main devant toi gêne moins tes trois points.'], ['range', 'Portée sans limite', ['tre', 'mid'], 'Ta zone verte rétrécit moins de loin.'], ['fade', 'Roi du fadeaway', ['mid'], 'Ton fadeaway garde sa zone verte.'],
-  ['poster', 'Poster', ['dnk'], 'Tes dunks se font moins contrer.'], ['rise', 'Décollage', ['vrt', 'dnk'], 'Tu dunkes d’encore plus loin.'], ['acro', 'Acrobate', ['lay'], 'Tes layups passent mieux au-dessus d’une main.'],
+  ['poster', 'Poster', ['dnk'], 'Zone verte plus grande pour les posters, et moins de contres.'], ['rise', 'Décollage', ['vrt', 'dnk'], 'Tu dunkes d’encore plus loin.'], ['acro', 'Acrobate', ['lay'], 'Tes layups passent mieux au-dessus d’une main.'],
   ['ankle', 'Casseur de chevilles', ['hdl'], 'Tes dribbles font tomber plus souvent.'], ['chain', 'Combos sans fin', ['hdl', 'spd'], 'Tes moves s’enchaînent plus vite.'], ['first', 'Premier pas', ['spd'], 'Tu accélères plus fort après un move.'], ['glue', 'Ballon collé', ['hdl', 'str'], 'On te vole moins le ballon.'],
   ['glove', 'Main de fer', ['stl'], 'Tu voles encore plus souvent.'], ['face', 'Main dans la face', ['per'], 'Tu réduis plus la zone verte des autres.'], ['rimp', 'Gardien du panier', ['blk'], 'Tu contres d’encore plus loin.'], ['board', 'Roi du rebond', ['reb'], 'Tu attrapes le ballon d’encore plus loin.'], ['rock', 'Roc', ['str'], 'On ne te bouge pas au contact.'],
 ];
@@ -65,8 +65,8 @@ export function traits(b) {
   const f = k => (b.a[k] - 75) / 24, t = id => tier(b, id), H = (b.h - 198) / 23, S = (b.ws - b.h - 8) / 10, [lo, hi] = kgOf(b.h), m = (b.kg - (lo + hi) / 2) / ((hi - lo) / 2), win = v => clamp(1 + .42 * f(v), .3, 1.45);
   return {
     k: b.h / 198, arm: clamp(1 + (b.ws - b.h - 8) / 100 / 1.08 * .9, .92, 1.1), fat: (m + .1) * (m > 0 ? .014 : .009) + H * .002,
-    spd: 1 + .10 * f('spd'), mid: win('mid'), tre: win('tre'), far: .05 * (1 - .14 * t('range')), fade: .88 + .024 * t('fade'), calm: 1 - .09 * t('sniper'), lay: 1 + .07 * f('lay'), acro: .06 * t('acro'),
-    dunk: b.a.dnk < 50 ? 0 : clamp(4.1 + .42 * f('dnk') + .36 * f('vrt') + .07 * t('rise') + .12 * H, 2.4, 4.8), poster: 1 - .15 * t('poster') - .12 * f('dnk'), ank: clamp(1 + .40 * f('hdl'), .3, 1.4) * (1 + .06 * t('ankle')), feet: clamp(1 - .28 * f('per'), .6, 1.5), move: 1 + .022 * t('chain'), burst: 1.2 + .03 * t('first') + .04 * f('spd'),
+    spd: 1 + .10 * f('spd'), mid: win('mid'), tre: win('tre'), range: t('range'), fade: .88 + .024 * t('fade'), calm: 1 - .09 * t('sniper'), lay: 1 + .07 * f('lay'), acro: .06 * t('acro'),
+    dunk: b.a.dnk < 50 ? 0 : clamp(4.1 + .42 * f('dnk') + .36 * f('vrt') + .07 * t('rise') + .12 * H, 2.4, 4.8), poster: 1 - .15 * t('poster') - .12 * f('dnk'), slam: clamp(1 + .34 * f('dnk') + .07 * t('poster'), .5, 1.6), ank: clamp(1 + .40 * f('hdl'), .3, 1.4) * (1 + .06 * t('ankle')), feet: clamp(1 - .28 * f('per'), .6, 1.5), move: 1 + .022 * t('chain'), burst: 1.2 + .03 * t('first') + .04 * f('spd'),
     hold: clamp(1 - .30 * f('hdl'), .6, 1.6) * (1 - .08 * t('glue')), steal: clamp(1 + .42 * f('stl'), .25, 1.42) * (1 + .05 * t('glove')) * (1 + .10 * S), grab: .10 * S, face: .10 * f('per') + .035 * t('face') + .06 * S + .06 * H, block: .06 * f('blk') + .022 * t('rimp') + .03 * S, leap: .10 * f('vrt') + .04 * f('blk'), reb: .09 * f('reb') + .035 * t('board') + .03 * S, high: .16 * f('reb') * .6 + .10 * f('vrt') + .10 * H, mass: clamp(1 + .30 * f('str') + .06 * t('rock') + .12 * m, .4, 1.8),
   };
 }

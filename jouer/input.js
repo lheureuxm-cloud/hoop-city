@@ -23,10 +23,10 @@ const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName);
 addEventListener('keydown', e => {
   if (typing(e) || e.ctrlKey || e.metaKey) return; if (!e.repeat) use('keys'); if (M.mode === 'menu' || M.over) return; if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); return pause($('stop').hidden); } if (!$('stop').hidden) return;
   if (KEY[e.code]) { keys.add(KEY[e.code]); e.preventDefault(); } if (ARW[e.code]) { e.preventDefault(); if (!e.repeat) { arrows.push(ARW[e.code]); if (!arrowT) arrowT = setTimeout(flush, 55); } } if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; }
-  if (e.code === 'Space') { e.preventDefault(); input.a = true; press.a(); } else if (e.code === 'KeyE' || e.code === 'KeyF' || e.code.startsWith('Shift')) { e.preventDefault(); press.b(); } else if (e.code === 'KeyC' || e.code === 'KeyG') press.c(); else if (e.code === 'KeyR') press.move(0, 0, true); else if (e.code === 'KeyT') press.move(0, 0, 'half');
+  if (e.code === 'Space') { e.preventDefault(); input.a = true; press.a(); } else if (e.code === 'KeyE' || e.code === 'KeyF' || e.code.startsWith('Shift')) { e.preventDefault(); input.b = true; press.b(); } else if (e.code === 'KeyC' || e.code === 'KeyG') press.c(); else if (e.code === 'KeyR') press.move(0, 0, true); else if (e.code === 'KeyT') press.move(0, 0, 'half'); else if (e.code === 'KeyV') press.view();
 });
-addEventListener('keyup', e => { if (KEY[e.code]) keys.delete(KEY[e.code]); if (e.code === 'Space') input.a = false; });
-addEventListener('blur', () => { keys.clear(); input.a = false; }); document.addEventListener('visibilitychange', () => { if (document.hidden && M.mode !== 'net') pause(true); });
+addEventListener('keyup', e => { if (KEY[e.code]) keys.delete(KEY[e.code]); if (e.code === 'Space') input.a = false; if (e.code === 'KeyE' || e.code === 'KeyF' || e.code.startsWith('Shift')) input.b = false; });
+addEventListener('blur', () => { keys.clear(); input.a = input.b = false; }); document.addEventListener('visibilitychange', () => { if (document.hidden && M.mode !== 'net') pause(true); });
 
 // ---- gamepad: polled every frame
 let was = [], navT = 0, padSeen = false; const nav = { move() {}, ok() {}, back() {} }; export const setNav = o => Object.assign(nav, o);
@@ -36,12 +36,12 @@ export function poll(t) {
   const ax = i => { const v = g.axes[i] || 0; return Math.abs(v) < .18 ? 0 : v; }, b = g.buttons.map(q => q.pressed || q.value > .5), hit = (...i) => i.some(n => b[n] && !was[n]), up = (...i) => i.every(n => !b[n]) && i.some(n => was[n]); if (b.some(Boolean) || g.axes.slice(0, 4).some(v => Math.abs(v) > .45)) use('pad');
   const menu = M.mode === 'menu' || M.over || !$('stop').hidden; let x = ax(0), z = ax(1);
   if (menu) { pad.x = pad.z = 0; const dx = (b[15] ? 1 : 0) - (b[14] ? 1 : 0) || (Math.abs(x) > .55 ? Math.sign(x) : 0), dz = (b[13] ? 1 : 0) - (b[12] ? 1 : 0) || (Math.abs(z) > .55 ? Math.sign(z) : 0); if (dx || dz) { if (t > navT) { nav.move(dx, dz); navT = t + (navT ? 170 : 330); } } else navT = 0; if (hit(0)) nav.ok(); if (hit(1)) nav.back(); if (hit(9) && M.mode !== 'menu' && !M.over) pause(false); }
-  else { if (b[14] || b[15]) x = b[15] ? 1 : -1; if (b[12] || b[13]) z = b[13] ? 1 : -1; const m = Math.hypot(x, z); pad.x = m > 1 ? x / m : x; pad.z = m > 1 ? z / m : z; fPad.feed(g.axes[2] || 0, g.axes[3] || 0, t); if (hit(0, 2, 7)) { input.a = true; press.a(); } if (up(0, 2, 7)) input.a = false; if (hit(1, 5)) press.b(); if (hit(3)) press.y(); if (hit(9)) pause(true); }
+  else { if (b[14] || b[15]) x = b[15] ? 1 : -1; if (b[12] || b[13]) z = b[13] ? 1 : -1; const m = Math.hypot(x, z); pad.x = m > 1 ? x / m : x; pad.z = m > 1 ? z / m : z; fPad.feed(g.axes[2] || 0, g.axes[3] || 0, t); if (hit(0, 2, 7)) { input.a = true; press.a(); } if (up(0, 2, 7)) input.a = false; if (hit(1, 5)) { input.b = true; press.b(); } if (up(1, 5)) input.b = false; if (hit(3)) press.y(); if (hit(8)) press.view(); if (hit(9)) pause(true); }
   was = b;
 }
 // ---- touch
 const btn = (id, dn, up) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); if (e.pointerType === 'touch') use('touch'); try { b.setPointerCapture(e.pointerId); } catch { /* synthetic */ } b.classList.add('on'); dn(); }); for (const k of ['pointerup', 'pointercancel']) b.addEventListener(k, () => { b.classList.remove('on'); up?.(); }); };
-btn('bA', () => { input.a = true; press.a(); }, () => input.a = false); btn('bB', press.b); btn('bC', press.c);
+btn('bA', () => { input.a = true; press.a(); }, () => input.a = false); btn('bB', () => { input.b = true; press.b(); }, () => input.b = false); btn('bC', press.c);
 const knob = (e, s, cx, cy, r, nub) => { let x = (e.clientX - cx) / r, z = (e.clientY - cy) / r; const m = Math.hypot(x, z); if (m > 1) { x /= m; z /= m; } s.x = m < .14 ? 0 : x; s.z = m < .14 ? 0 : z; nub.style.transform = `translate(${x * 38}px,${z * 38}px)`; };
 canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') use('touch'); if (M.mode === 'menu' || e.pointerType === 'mouse' || stick.id !== null || e.clientX > innerWidth * .5) return; stick.id = e.pointerId; const s = $('stick'), r = s.offsetWidth / 2; stick.cx = e.clientX; stick.cy = e.clientY; s.style.left = clamp(e.clientX - r, 6, innerWidth * .5) + 'px'; s.style.bottom = clamp(innerHeight - e.clientY - r, 6, innerHeight * .6) + 'px'; });
 const mp = $('moves'); mp.addEventListener('pointerdown', e => { e.preventDefault(); if (e.pointerType === 'touch') use('touch'); if (mv.id !== null) return; mv.id = e.pointerId; try { mp.setPointerCapture(e.pointerId); } catch { /* synthetic */ } mv.x = mv.z = 0; mv.cx = e.clientX; mv.cy = e.clientY; mp.classList.add('on'); });
