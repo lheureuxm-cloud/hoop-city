@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lheureuxm-cloud.github.io/hoop-city/sitemap.xml

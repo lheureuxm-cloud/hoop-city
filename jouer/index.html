@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hoop City</title>
+<meta name="description" content="Jeu de basket de rue en 3D, gratuit, dans le navigateur. Joue un 1v1 contre un ami avec un code, ou contre l’ordi.">
+<meta property="og:title" content="Hoop City"><meta property="og:description" content="Viens jouer un 1v1 contre moi, gratuit et sans compte."><meta property="og:image" content="https://lheureuxm-cloud.github.io/hoop-city/og.jpg"><link rel="icon" href="../icone.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="../polices/polices.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<link rel="canonical" href="https://lheureuxm-cloud.github.io/hoop-city/jouer/">
+<meta property="og:url" content="https://lheureuxm-cloud.github.io/hoop-city/jouer/">
+</head>
+<body>
+<canvas id="c" aria-label="Terrain de basket"></canvas>
+
+<div id="hud" hidden>
+  <div id="score"><div class="h"><small id="hn">Toi</small><span class="num" id="hs">0</span></div><div class="c"><small id="cn">Temps</small><span class="num" id="ck">1:30</span></div><div class="a"><small id="an">BOT</small><span class="num" id="as">0</span></div></div>
+  <button class="ico" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+  <div id="say" role="status"></div><div id="combo"></div>
+  <div id="flash"></div><div id="meter" hidden><u></u><i></i></div><div id="grade"></div>
+  <div class="plate" id="p0" hidden></div><div class="plate" id="p1" hidden></div><div id="rep">Ralenti<small id="rn"></small></div>
+  <div id="hint" hidden></div><div id="lag" hidden></div>
+  <div id="pad"><div id="stick" class="stk"><div id="nub"></div></div><div id="moves" class="stk"><div id="mnub"></div><span>Moves</span></div><button class="act" id="bB">Dunk</button><button class="act" id="bA">Tir</button></div>
+</div>
+
+<div id="top" hidden><div id="purse" aria-live="polite"><i class="coin"></i><b id="coins">0</b></div><button class="ico" id="mute" aria-label="Son activé ou coupé"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z" stroke="none"/><path id="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+
+<main class="screen" id="home" hidden>
+  <h1>Hoop<br> <span>City</span></h1>
+  <div class="big"><button class="btn" id="play1">Jouer un 1v1</button></div>
+  <div id="invite" aria-label="Jouer avec un ami"></div>
+  <div class="solo"><button class="btn alt small" id="playbot">Contre l’ordi</button><div class="seg" role="radiogroup" aria-label="Niveau de l’ordi" id="lvl"><button role="radio" data-v="0">Débutant</button><button role="radio" data-v="1">Pro</button><button role="radio" data-v="2">Légende</button></div></div>
+  <div id="maps" role="radiogroup" aria-label="Terrain"></div>
+  <div class="tiles"><button class="tile" id="toward">Vestiaire</button><button class="tile" id="toshop">Boutique</button><button class="tile" id="tobuild">Mon build</button></div>
+  <div class="more"><button class="btn alt small" id="playsolo">Entraînement</button><button class="btn alt small" id="help">Commandes</button><button class="btn sun small" id="tomod" hidden>Menu créateur</button></div>
+  <div id="who"><span id="wn"></span><small id="wb"></small><small id="ww"></small></div>
+</main>
+
+<section class="screen panel" id="ward" hidden><header><button class="btn small alt back">Retour</button><h2>Vestiaire</h2><button class="btn small alt" id="rand">Au hasard</button></header><nav class="tabs" id="wtabs" role="tablist"></nav><div class="body" id="wbody"></div><footer class="buy" id="wbuy" hidden></footer></section>
+<section class="screen panel" id="shop" hidden><header><button class="btn small alt back">Retour</button><h2>Boutique</h2></header><nav class="tabs" id="stabs" role="tablist"></nav><div class="body" id="sbody"></div><footer class="buy" id="sbuy" hidden></footer></section>
+<section class="screen panel" id="build" hidden><header><button class="btn small alt back">Retour</button><h2>Mon build</h2><div class="seg" id="bslots" role="radiogroup" aria-label="Mes builds"></div></header><div id="btop"></div><nav class="tabs" id="btabs" role="tablist"></nav><div class="body" id="bbody"></div></section>
+<section class="screen panel" id="mod" hidden><header><button class="btn small alt back">Retour</button><h2 id="mtitle">Menu créateur</h2></header><nav class="tabs" id="mtabs" role="tablist"></nav><div class="body" id="mbody"></div></section>
+<section class="screen panel" id="online" hidden><header><button class="btn small alt back">Retour</button><h2 id="ontitle">1v1 en ligne</h2></header><div class="body" id="onbody"></div></section>
+
+<section class="sheet" id="stop" hidden><div class="card wide"><h2 id="stitle">Pause</h2>
+  <div class="row"><button class="btn" id="resume">Reprendre</button><button class="btn alt" id="quit">Quitter</button></div>
+  <div class="cmds"><table><thead><tr><th></th><th>Clavier</th><th>Manette</th></tr></thead><tbody>
+    <tr><th>Courir</th><td>ZQSD</td><td>Stick gauche</td></tr><tr><th>Tirer</th><td>Espace : maintiens, lâche dans le vert</td><td>X ou A (carré ou croix)</td></tr><tr><th>Feinte</th><td>Espace, un appui très court</td><td>Pareil</td></tr><tr><th>Dunker</th><td>E, près du panier</td><td>B ou Y (rond ou triangle)</td></tr><tr><th>Moves</th><td>Flèches</td><td>Stick droit</td></tr><tr><th>En défense</th><td>Espace contre, E vole le ballon</td><td>Mêmes boutons</td></tr></tbody></table>
+  <div class="wheel" aria-label="Les moves selon la direction"><span style="--a:0">Hésitation</span><span style="--a:45">Double cross</span><span style="--a:90">In and out</span><span style="--a:135">Side step</span><span style="--a:180">Step back</span><span style="--a:225">Entre les jambes</span><span style="--a:270">Cross</span><span style="--a:315">Dans le dos</span><b>Panier<br>en haut</b></div></div>
+  <p class="note">Schéma avec le ballon en main droite. En main gauche, les côtés s’inversent. Enchaîne les directions pour faire un combo. Lancés en pleine course, les moves gardent ta vitesse.</p>
+  <div class="two"><table><thead><tr><th>Geste au stick droit</th><th>Move</th></tr></thead><tbody>
+    <tr><td>Hésitation deux fois</td><th>Hési cross</th></tr><tr><td>In and out deux fois</td><th>Shammgod</th></tr><tr><td>Step back deux fois</td><th>Step back dans le dos</th></tr><tr><td>Step back trois fois</td><th>Snatch back</th></tr><tr><td>Demi-tour du stick, ou T</td><th>Demi-spin</th></tr><tr><td>Tour complet, ou R</td><th>Spin move</th></tr></tbody></table>
+  <table><thead><tr><th>Bouton Tir</th><th>Finition</th></tr></thead><tbody>
+    <tr><td>Défenseur devant toi</td><th>Floater</th></tr><tr><td>Pareil, stick sur le côté</td><th>Euro step</th></tr><tr><td>Chemin libre</td><th>Layup ou finger roll</th></tr><tr><td>Depuis la ligne de fond</td><th>Layup renversé</th></tr><tr><td>En reculant</td><th>Fadeaway</th></tr><tr><td>Lâché dans le vert</td><th>Tir parfait, il rentre toujours</th></tr></tbody></table></div>
+  <p class="note">Une main devant toi réduit la zone verte. Écarte-toi avant de tirer. Ton build change la taille de cette zone, ta vitesse et la distance d’où tu dunkes.</p><div class="row rp" id="rp1"></div></div></section>
+<section class="sheet" id="over" hidden><div class="card"><h2 id="ot">Gagné</h2><div class="big num" id="os">0 : 0</div><p id="od"></p><div class="loot"><i class="coin"></i><b id="ol">0</b></div><div class="row"><button class="btn" id="again">Rejouer</button><button class="btn alt" id="quit2">Menu</button></div><div class="row rp" id="rp2"></div></div></section>
+<section class="sheet" id="ban" role="alertdialog" aria-labelledby="bant" hidden><div class="card"><h2 id="bant">Tu es banni</h2><p id="banw"></p><p class="note">Si c’est une erreur, donne ton nom complet au créateur du jeu :</p><b id="bann"></b></div></section>
+<div id="toast" role="status"></div><div id="wipe"></div>
+<div id="load"><h1>Hoop <span>City</span></h1><div id="bar"><i></i></div><div id="lt">On lace les baskets</div></div>
+<script src="relay.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

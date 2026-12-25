@@ -1,0 +1,38 @@
+:root{color-scheme:dark;--rouge:#e3222e;--encre:#0a0b0f;--texte:#f3f1ec;--doux:#c3c7d1;--soleil:#f6b93b;--cond:"Barlow Condensed","Arial Narrow",Impact,sans-serif;--g:max(clamp(18px,5vw,72px),calc((100vw - 1240px)/2))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--encre);color:var(--texte);font:500 17px/1.55 Barlow,system-ui,sans-serif}
+h1,h2,p,ol,figure{margin:0}
+.une{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;padding:clamp(18px,5vw,72px) var(--g);overflow:hidden}
+#fond{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.une::after{content:"";position:absolute;inset:0;background:linear-gradient(75deg,rgba(6,7,11,.92),rgba(6,7,11,.55) 42%,rgba(6,7,11,.05) 75%)}
+.mots{position:relative;z-index:1;width:min(440px,100%);display:grid;gap:18px}
+h1{font:italic 800 clamp(76px,13vw,168px)/.78 var(--cond);text-transform:uppercase;letter-spacing:-.01em}
+h1 span{color:var(--rouge);display:block}
+.mots>p{font-size:19px;line-height:1.45;max-width:34ch}
+.jouer{display:block;text-align:center;background:var(--rouge);color:#fff;text-decoration:none;font:700 34px/1 var(--cond);text-transform:uppercase;padding:21px 30px;border-radius:5px}
+form{background:rgba(18,20,28,.94);box-shadow:0 0 0 2px var(--soleil);border-radius:6px;padding:14px 16px 16px;display:grid;gap:9px}
+label{font-weight:600}
+form div{display:flex;gap:10px}
+input{flex:1;min-width:0;width:80px;background:#07080c;color:#fff;border:1px solid #4a5064;border-radius:4px;min-height:54px;font:700 32px/1 var(--cond);letter-spacing:.16em;text-align:center;text-transform:uppercase}
+input::placeholder{color:#7d8494}
+button{border:0;border-radius:4px;background:var(--soleil);color:#171006;font:700 23px/1 var(--cond);text-transform:uppercase;padding:0 20px;min-height:54px;cursor:pointer}
+#oups:empty{display:none}#oups{color:#ffb4a8;font-weight:600}
+a:focus-visible,button:focus-visible,input:focus-visible,video:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(hover:hover){.jouer:hover{background:#f23541}button:hover{background:#ffca55}}
+main{display:grid;gap:clamp(56px,9vw,120px);padding:clamp(48px,8vw,104px) var(--g)}
+h2{font:italic 800 clamp(40px,6vw,68px)/.9 var(--cond);text-transform:uppercase;margin-bottom:22px;text-wrap:balance}
+.film video{display:block;width:100%;max-width:1240px;aspect-ratio:16/9;background:#000;border-radius:4px}
+.amis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px 48px;max-width:1240px}
+ol{list-style:none;padding:0;counter-reset:n;display:grid;gap:20px}
+li{counter-increment:n;display:grid;grid-template-columns:56px 1fr;color:var(--doux)}
+li::before{content:counter(n);grid-row:1/3;font:italic 800 56px/.9 var(--cond);color:var(--rouge)}
+li b{font:700 27px/1.15 var(--cond);text-transform:uppercase;color:var(--texte);grid-column:2;display:block}
+.terrains{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1240px}
+figure{position:relative}figure img{display:block;width:100%;height:auto;border-radius:4px}
+figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 12px;font:700 clamp(22px,3vw,34px)/1 var(--cond);text-transform:uppercase;background:linear-gradient(transparent,rgba(4,5,8,.85));border-radius:0 0 4px 4px}
+.fin{display:flex;align-items:center;gap:28px;max-width:1240px}.fin .jouer{flex:0 0 260px}.fin p{color:var(--doux)}
+footer{border-top:1px solid rgba(255,255,255,.13);padding:26px var(--g) calc(30px + env(safe-area-inset-bottom));color:var(--doux);font-size:16px}footer p{max-width:70ch}
+@media(max-width:720px){.une::after{background:linear-gradient(0deg,rgba(6,7,11,.96),rgba(6,7,11,.72) 55%,rgba(6,7,11,.1) 88%)}#fond{height:62%;inset:0 0 auto}.amis,.terrains{grid-template-columns:1fr}.fin{flex-direction:column;align-items:stretch}.fin .jouer{flex:none}.film video{width:calc(100% + 2*var(--g));margin-left:calc(-1*var(--g));border-radius:0}}
+
+@media(max-height:560px) and (min-width:600px){.une{align-items:center;padding-block:16px}.mots{width:100%;grid-template-columns:1fr minmax(0,360px);gap:14px 40px;align-items:center}h1{font-size:clamp(72px,26vh,120px);grid-row:1/2;align-self:end}.mots>p{grid-column:1;grid-row:2;align-self:start}.mots .jouer{grid-column:2;grid-row:1;align-self:end}form{grid-column:2;grid-row:2;align-self:start}.une::after{background:rgba(6,7,11,.62)}}
+.merci{margin-top:12px;font-size:14px;opacity:.8}

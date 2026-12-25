@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hoop City : jeu de basket 1 contre 1 gratuit en ligne</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Jeu de basket de rue en 3D, gratuit et sans compte. Joue un 1 contre 1 avec un ami grâce à un code, ou contre l’ordi, sur téléphone et sur ordinateur.">
+<meta property="og:title" content="Hoop City"><meta property="og:description" content="Le basket de rue en 1 contre 1, dans ton navigateur. Gratuit et sans compte."><meta property="og:image" content="https://lheureuxm-cloud.github.io/hoop-city/og.jpg"><meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Hoop City","description":"Jeu de basket de rue en 3D, gratuit et sans compte, en 1 contre 1 dans le navigateur.","inLanguage":"fr","genre":["Sport","Basket"],"gamePlatform":["Navigateur web","Téléphone","Ordinateur"],"applicationCategory":"Game","operatingSystem":"Tous","playMode":["SinglePlayer","MultiPlayer"],"url":"https://lheureuxm-cloud.github.io/hoop-city/","image":"https://lheureuxm-cloud.github.io/hoop-city/og.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<meta name="theme-color" content="#0a0b0f">
+<link rel="icon" href="icone.svg">
+<link rel="stylesheet" href="polices/polices.css">
+<link rel="stylesheet" href="site.css">
+<link rel="canonical" href="https://lheureuxm-cloud.github.io/hoop-city/">
+<meta property="og:url" content="https://lheureuxm-cloud.github.io/hoop-city/">
+</head>
+<body>
+<header class="une">
+  <video id="fond" muted loop playsinline autoplay poster="fond.jpg" aria-hidden="true" tabindex="-1"><source src="boucle.mp4" type="video/mp4"></video>
+  <div class="mots">
+    <h1>Hoop <span>City</span></h1>
+    <p>Le basket de rue en 1 contre 1, dans ton navigateur. Gratuit et sans compte.</p>
+    <a class="jouer" href="jouer/">Jouer</a>
+    <form id="rejoindre" action="jouer/" method="get">
+      <label for="code">Un ami t’a donné un code ?</label>
+      <div><input id="code" name="code" type="text" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="oups"><button type="submit">Rejoindre</button></div>
+      <p id="oups" role="alert"></p>
+    </form>
+  </div>
+</header>
+<main>
+  <section class="film"><h2>Le film</h2><video controls playsinline preload="none" poster="affiche.jpg"><source src="film.mp4" type="video/mp4">Ton navigateur ne lit pas cette vidéo.</video></section>
+  <section class="amis">
+    <h2>Jouer avec un ami</h2>
+    <ol>
+      <li><b>Ouvre le jeu.</b> Ton code à 4 caractères est affiché sur l’accueil.</li>
+      <li><b>Touche « Inviter ».</b> Envoie le lien ou le code à ton ami.</li>
+      <li><b>Il ouvre le lien.</b> Le match démarre tout seul, sur le terrain que tu as choisi.</li>
+    </ol>
+  </section>
+  <section class="terrains">
+    <figure><img src="rue.jpg" alt="Le playground de nuit, sol rouge et noir, public et guirlandes" loading="lazy" width="960" height="402"><figcaption>Playground</figcaption></figure>
+    <figure><img src="pole.jpg" alt="Le terrain de glace du pôle Nord sous une aurore boréale" loading="lazy" width="960" height="402"><figcaption>Pôle Nord</figcaption></figure>
+  </section>
+  <section class="fin"><a class="jouer" href="jouer/">Jouer</a><p>Au clavier, à la manette ou au doigt. Le premier chargement fait environ 15 Mo.</p></section>
+</main>
+<footer><p>Tes pièces et tes skins sont gardés dans ce navigateur. Dans le vestiaire, « Copier ma sauvegarde » permet de les retrouver sur un autre appareil.</p>
+<p class="merci">Corps des joueurs : MakeHuman (CC0). Mouvements : CMU Graphics Lab Motion Capture Database, financée par la NSF (EIA-0196217). Moteur 3D : three.js.</p></footer>
+<script>
+const f = document.getElementById('rejoindre'), c = document.getElementById('code'), o = document.getElementById('oups'), v = document.getElementById('fond');
+c.oninput = () => { c.value = c.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); o.textContent = ''; };
+f.onsubmit = e => { if (c.value.length !== 4) { e.preventDefault(); o.textContent = 'Le code fait 4 caractères.'; c.focus(); } };
+if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) { v.autoplay = false; v.pause(); }
+document.querySelector('.film video').addEventListener('play', () => v.pause());
+const q = new URLSearchParams(location.search).get('code'); if (q) location.replace('jouer/?code=' + encodeURIComponent(q));
+</script>
+</body>
+</html>
