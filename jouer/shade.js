@@ -34,7 +34,7 @@ const LIMB = `
 const NOINK = new THREE.DataTexture(new Uint8Array(4), 1, 1); NOINK.needsUpdate = true;
 export function skinMat() {
   const U = { ...sway(), uTone: C('#fff'), uHair: C('#111'), uScalp: u(new THREE.Vector4(0, 0, 1, 0)), uWave: u(0), uBeard: u(new THREE.Vector4()), uBeard2: u(new THREE.Vector2()), uSweat: u(.25), uSkinK: u(0), uCa: C('#fff'), uCb: C('#fff'), uInk: u(NOINK), uTat: u(new THREE.Vector4()) };
-  return shader(new THREE.MeshStandardMaterial({ roughness: .5 }), 'skin', U, {
+  return shader(new THREE.MeshStandardMaterial({ roughness: .5, vertexColors: true }), 'skin', U, {
     head: `uniform sampler2D uInk; uniform vec4 uTat; uniform vec3 uTone, uHair, uCa, uCb; uniform vec4 uScalp, uBeard; uniform vec2 uBeard2; uniform float uWave, uSweat, uSkinK; float gHair, gRel;
 ${LIMB}
       vec4 band( float q, float s, float w ) { float id = floor( q ), f = q - id; return vec4( smoothstep( 0., .14 + w, f ) * smoothstep( 1.25, .7, f ), f, hs( vec3( id * 1.7, s, 4. ) ), hs( vec3( id * 3.1, s, 9. ) ) ); }`,
