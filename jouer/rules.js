@@ -3,11 +3,11 @@ import { clamp } from './util.js';
 const ramp = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 // the computer, by level. spd: running speed, react: how late it follows, block: chance to jump at a shot, steal: reaches per second,
-// aim: error of its own shots, mv: dribble moves, win: size of the player's green zone, ank: chance to make it fall, foot: how much a move slows it, soft: how much its hand bothers, lead: how far ahead it reads a run
+// aim: error of its own shots, mv: dribble moves, win: size of the player's green zone, fool: how well dribbles work on it, slip: how long it takes to come back, soft: how much its hand bothers, lead: how far ahead it reads a run
 export const LEVELS = [
-  { spd: 3.75, react: .34, block: .34, steal: .10, aim: .095, mv: .18, win: 1.42, ank: .56, foot: .50, soft: .78, lead: .04 },
-  { spd: 4.15, react: .20, block: .58, steal: .20, aim: .066, mv: .42, win: 1.10, ank: .34, foot: .66, soft: 1, lead: .16 },
-  { spd: 4.60, react: .10, block: .80, steal: .34, aim: .042, mv: .72, win: .92, ank: .24, foot: .80, soft: 1.08, lead: .26 },
+  { spd: 3.75, react: .34, block: .34, steal: .10, aim: .095, mv: .18, win: 1.42, fool: 1.12, slip: 1.05, soft: .78, lead: .04 },
+  { spd: 4.15, react: .20, block: .58, steal: .20, aim: .066, mv: .42, win: 1.10, fool: .92, slip: .90, soft: 1, lead: .16 },
+  { spd: 4.60, react: .10, block: .80, steal: .34, aim: .042, mv: .72, win: .92, fool: .76, slip: .70, soft: 1.08, lead: .26 },
 ];
 export const CLOCK = 14;                                         // seconds to shoot
 
@@ -40,7 +40,11 @@ export const fumble = (d, c, tr) => clamp(.05 + .045 * Math.max(0, d - 4.5) + .3
 
 // ---- on the ball
 export const reach = (bot, level, busy, still, tr, h) => (bot ? .26 + .11 * level : .25) * (busy ? .45 : still > .8 ? 1.7 : 1) * tr.steal * h.hold;
-export const ankles = (m, combo, fresh, k, tr, ftr, off) => Math.min(.62, m * (.75 + .16 * Math.min(4, combo - 1)) * (fresh ? 1 : .35) * k * tr.ank * ftr.feet + (off ? .16 : 0));
+// how well a dribble move fools the man in front, 0 to 1.25. d: distance, commit: he is already leaning the wrong way (1) or sits on the right side (-1),
+// seen: how well he remembers this very move (1 for each time, fading from one possession to the next), chain: moves in a row, off: caught in the air or reaching
+export const fool = (m, { d, commit, seen, chain, k, tr, ftr, off }) => clamp((off ? .16 : 0) + m * 1.62 * (1 - .5 * ramp(1.35, 2.35, d)) * (.88 + .34 * commit) * (1 + .09 * Math.min(3, chain - 1)) / (1 + 1.25 * Math.max(0, seen - .55)) * k * tr.ank * ftr.feet, 0, 1.25);
+export const lost = (q, human) => (.14 + .62 * q) * (human ? .62 : 1);         // seconds he spends going the wrong way
+export const ankles = (q, off) => clamp((q - .74) * .7, 0, .30) + (off ? .06 : 0);   // and sometimes he goes down
 
 // ---- legs: 1 fresh, 0 empty. Running and moves cost, standing gives back
 export const TIRE = { sprint: .058, move: .045, jump: .06, shot: .035, dunk: .07, steal: .05 }, REST = { still: .11, walk: .05, dead: .16 };

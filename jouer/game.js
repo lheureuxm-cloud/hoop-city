@@ -12,7 +12,6 @@ const { M, hooks } = E;
 
 hooks.menu = v => { if (!v) for (const s of [...UI.SCREENS, 'stop', 'over']) $(s).hidden = true; if (!v) { $('stitle').textContent = 'Pause'; $('resume').textContent = 'Reprendre'; $('quit').hidden = $('stcam').hidden = false; } UI.topbar(); };
 hooks.over = UI.over; hooks.pause = v => { if (!v) closeCam(true); }; hooks.view = nextView; hooks.earn = () => {}; hooks.rumble = rumble; setNav(UI.nav);
-hooks.combo = (list, n) => { const e = $('combo'); e.classList.remove('go'); e.textContent = list.slice(-3).join('  ›  '); if (n > 1) { const b = document.createElement('b'); b.textContent = `Combo x${n}`; e.append(b); } e.style.setProperty('--aid', E.hero.look.aid); void e.offsetWidth; e.classList.add('go'); };
 
 let last = 0, slow = 0, n60 = 0, shook = 0;
 function frame(t) {
