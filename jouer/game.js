@@ -1,6 +1,6 @@
 import { $, store, lerp } from './util.js';
 import { fetchPack, progress, scene as unpack } from './assets.js';
-import { setup, ensure, clean, has } from './look.js';
+import { setup, ensure, clean, has, hasWomen } from './look.js';
 import * as E from './engine.js';
 import { setNav, readInput, rumble } from './input.js';
 import * as UI from './ui.js';
@@ -21,7 +21,7 @@ function frame(t) {
 async function boot() {
   progress(k => { if (!$('bar')) return; $('bar').firstElementChild.style.width = 3 + 97 * k + '%'; $('lt').textContent = `On lace les baskets, ${Math.round(k * 100)} %`; });
   const map = UI.S.map, [body, motion, court, ball] = await Promise.all(['body', 'motion', 'park', 'ball'].map(n => n === 'park' && map !== 'park' ? fetchPack(map, 'park').catch(() => { UI.S.map = 'park'; return fetchPack('park'); }) : fetchPack(n))); await Promise.race([Promise.all([document.fonts.load('40px Bungee'), document.fonts.load('40px Graduate')]), new Promise(f => setTimeout(f, 1800))]).catch(() => {});
-  setup(body); await UI.pictures(); if (!has(UI.worn().skin)) await ensure(UI.worn().skin, fetchPack).catch(() => {}); E.build({ motion, map: [UI.S.map, court, UI.S.gym] }, unpack(ball), ball.img, UI.worn()); E.menu(); UI.keepCourt(UI.S.map, court); UI.boot(); $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 420); requestAnimationFrame(t => { last = t; frame(t); }); UI.cloud(); UI.creator(); UI.people(); net.open(); UI.arrive(); setTimeout(() => { for (const s of ['mascot']) ensure(s, fetchPack).catch(() => {}); }, 1500);
+  setup(body); await UI.pictures(); if (hasWomen(UI.worn())) await Promise.race([UI.ladies(), new Promise(f => setTimeout(f, 9000))]); if (!has(UI.worn().skin)) await ensure(UI.worn().skin, fetchPack).catch(() => {}); E.build({ motion, map: [UI.S.map, court, UI.S.gym] }, unpack(ball), ball.img, UI.worn()); E.menu(); UI.keepCourt(UI.S.map, court); UI.boot(); $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 420); requestAnimationFrame(t => { last = t; frame(t); }); UI.cloud(); UI.creator(); UI.people(); net.open(); UI.arrive(); setTimeout(UI.ladies, 700); setTimeout(() => { for (const s of ['mascot']) ensure(s, fetchPack).catch(() => {}); }, 1500);
   // a new version of the page reloads it: a match against the computer comes back paused
   const hot = window.claude?.hot; hot?.snapshot?.(() => M.mode === 'match' && !M.over ? { score: M.score, clock: M.clock } : {}); const back = d => { if (!d || !Array.isArray(d.score)) return; UI.bot(); M.score = d.score; M.clock = d.clock; E.hud(); E.pause(true); }; hot?.ready ? hot.ready(back) : back(hot?.data);
   window.__game = { ...E, E, UI, MOD, PIC, net, clean, L: { ensure }, fetchPack, get hero() { return E.hero; }, get rival() { return E.rival; }, get ball() { return E.ball; } };
