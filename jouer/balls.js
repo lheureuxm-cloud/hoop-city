@@ -80,6 +80,7 @@ export class BallCoat {
   }
   // air: flying free, not carried
   tick(dt, p, air) {
-    this.at ??= p.clone(); if (dt > 0 && this.c) { const v = this.v.copy(p).sub(this.at).divideScalar(dt); if (v.lengthSq() > 900) v.set(0, 0, 0); this.glow.tick(dt, p, v); this.leather.userData.u.uBt.value = this.glow.u.t.value; const m = this.c.m; if (m && this.ms) { if (!calm) for (this.due += (air ? m.air : m.hand) * dt; this.due > 1; this.due--) { const a = rnd(0, 6.283), e = rnd(-1, 1), q = Math.sqrt(1 - e * e), s = air ? .35 : .6; this.ms.put(p.x + Math.cos(a) * q * BR, p.y + e * BR, p.z + Math.sin(a) * q * BR, Math.cos(a) * q * s + v.x * .12, e * s + v.y * .12, Math.sin(a) * q * s + v.z * .12, pick(m.cols), m.hot, m.o); } this.ms.tick(dt, this.glow.u.t.value); } } this.at.copy(p);
+    if (this.quiet !== this.wasQ) { this.wasQ = this.quiet; if (this.quiet) { this.glow.m.visible = false; this.ms?.clear(); } else this.glow.wear(this.c); }
+    this.at ??= p.clone(); if (dt > 0 && this.c) { if (this.quiet) { this.leather.userData.u.uBt.value += dt; this.at.copy(p); return; } const v = this.v.copy(p).sub(this.at).divideScalar(dt); if (v.lengthSq() > 900) v.set(0, 0, 0); this.glow.tick(dt, p, v); this.leather.userData.u.uBt.value = this.glow.u.t.value; const m = this.c.m; if (m && this.ms) { if (!calm) for (this.due += (air ? m.air : m.hand) * dt; this.due > 1; this.due--) { const a = rnd(0, 6.283), e = rnd(-1, 1), q = Math.sqrt(1 - e * e), s = air ? .35 : .6; this.ms.put(p.x + Math.cos(a) * q * BR, p.y + e * BR, p.z + Math.sin(a) * q * BR, Math.cos(a) * q * s + v.x * .12, e * s + v.y * .12, Math.sin(a) * q * s + v.z * .12, pick(m.cols), m.hot, m.o); } this.ms.tick(dt, this.glow.u.t.value); } } this.at.copy(p);
   }
 }

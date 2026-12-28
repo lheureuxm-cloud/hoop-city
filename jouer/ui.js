@@ -5,7 +5,7 @@ import { CAT, item, catOf, clean, BASE, TONES, HAIRS, COLS, swatch, shuffle, Bod
 import { Motion, clipInfo, pathAt } from './motion.js';
 import { BallCoat } from './balls.js';
 import { fetchPack } from './assets.js';
-import { M, arena, stage3, hero, ball, renderer, view, stage, snd, menu, preview, previewTrail, previewRun, unshow, scene, start, rival, say, input, tipoff, resetFar, receive, packet, finish, pause, hint, hud } from './engine.js';
+import { M, Q as GFX, shift, arena, stage3, hero, ball, renderer, view, stage, snd, menu, preview, previewTrail, previewRun, unshow, scene, start, rival, say, input, tipoff, resetFar, receive, packet, finish, pause, hint, hud } from './engine.js';
 import { net, Link, Finder, cleanCode, newCode } from './net.js';
 import { MAPS, MAP, okMap } from './maps.js';
 import { MODELS, copy, tidyBuild, pack } from './build.js';
@@ -20,6 +20,8 @@ import { cleanGym } from './gym.js';
 import { tidyCam, setCam, isPlain } from './cam.js';
 import { openGym, place as gymPlace } from './uigym.js';
 import { openCam, closeCam, isOpen as camOpen, place as camPlace } from './uicam.js';
+import { openOpt, closeOpt, optOpen } from './uiopt.js';
+import { sheet } from './stats.js';
 
 // ------------------------------------------------------------------ save: this browser first, the viewer's own document when the page has one
 const old = store.get('save', null), num = (v, d) => typeof v === 'number' && isFinite(v) ? v : d;
@@ -95,12 +97,12 @@ export function drawThumb() {
 }
 
 // ------------------------------------------------------------------ screens
-let screen = 'home', live = []; export const SCREENS = ['home', 'ward', 'shop', 'online', 'build', 'mod', 'camset', 'gymset'], refresh = () => { for (const f of live) f(); }, onLive = f => { live.push(f); f(); }, screenIs = s => M.mode === 'menu' && screen === s;
+let screen = 'home', live = []; export const SCREENS = ['home', 'ward', 'shop', 'online', 'build', 'mod', 'camset', 'gymset', 'optset'], refresh = () => { for (const f of live) f(); }, onLive = f => { live.push(f); f(); }, screenIs = s => M.mode === 'menu' && screen === s;
 // a decision about me: banned, free again, or no longer a moderator
 export function onStaff(to) { for (const s of SCREENS) $(s).inert = to === 'ban'; if (to === 'free') return; if (to !== 'ban') return home(); if (M.mode !== 'menu') { M.loot = 0; quit(); } else home(); }
 const frameStage = () => { const tall = innerWidth / innerHeight < .8, h = screen === 'home', on = screen === 'online'; stage.zoom = tall ? (h ? 1.85 : on ? 2.1 : 1.5) : 1; stage.x = tall ? 0 : h ? (innerHeight < 480 ? .27 : .21) : -.26; stage.y = tall ? (h ? -.265 : on ? -.33 : -.26) : 0; };
 const card = () => { $('wn').textContent = S.nick; $('wb').textContent = line(S.builds[S.bi]); $('ww').textContent = `${S.wins} victoire${S.wins > 1 ? 's' : ''}`; };
-export function show(id) { screen = id; card(); for (const s of SCREENS) $(s).hidden = s !== id; $('purse').hidden = ['build', 'mod', 'camset', 'gymset'].includes(id); M.cam = false; const was = M.tour; M.tour = ''; const home = id === 'home'; stage.spin = 0; stage.aid = false; frameStage(); stage.view = home ? 'home' : id === 'build' ? 'build' : 'full'; live = []; trial = null; if (M.preview || was) unshow(); dress(); }
+export function show(id) { screen = id; card(); for (const s of SCREENS) $(s).hidden = s !== id; $('purse').hidden = ['build', 'mod', 'camset', 'gymset', 'optset'].includes(id); M.cam = false; const was = M.tour; M.tour = ''; const home = id === 'home'; stage.spin = 0; stage.aid = false; frameStage(); stage.view = home ? 'home' : id === 'build' ? 'build' : 'full'; live = []; trial = null; if (M.preview || was) unshow(); dress(); }
 export function home() { leave(); show('home'); marks(); }
 let trial = null; const dress = () => { const l = trial || worn(); hero.dress(mod.mineIs('nop') ? { ...l, pic: '' } : l); pics.wearing(S.look.pic); ball.wear(l.ball); hero.name = S.nick || 'Toi'; };
 const CUSTOM = k => !['skin', 'aid', 'aidk', 'ball', 'dunk', 'trail', 'run', 'rc'].includes(k) && !(k === 'bd' && shaped(S.look.skin)), demo = (k, id) => k === 'dunk' ? preview(id) : k === 'trail' ? previewTrail() : k === 'run' && id !== 'none' && previewRun();
@@ -187,7 +189,7 @@ const courts = {}; let going = '';
 export const keepCourt = (id, p) => { courts[id] = p; };
 // shows a court; the one already there stays if the new one cannot be loaded
 export async function court(id, gym) {
-  going = id = okMap(id); const o = id === 'gym' ? gym || myGym() : null; if (arena.id === id) { if (o) stage3(id, null, o); return true; } try { const p = courts[id] ??= await fetchPack(id); if (going !== id) return false; if (arena.id !== id) { stage3(id, p, o); snd.weather(id === 'pole'); } return true; } catch { delete courts[id]; return false; }
+  going = id = okMap(id); const o = id === 'gym' ? gym || myGym() : null; if (arena.id === id) { if (o) stage3(id, null, o); return true; } try { const p = courts[id] ??= await fetchPack(id); if (going !== id) return false; if (arena.id !== id) { stage3(id, p, o); snd.room(id); snd.weather(id === 'pole'); } return true; } catch { delete courts[id]; return false; }
 }
 // a player who lost the right to use pictures plays in a gym without them
 const myGym = () => mod.mineIs('nop') ? { ...S.gym, pc: '', pw: '' } : S.gym;
@@ -254,6 +256,9 @@ export function netTick(t) { if (link && M.mode === 'net') link.push({ ...packet
 import { BOTS } from './look.js';
 const STYLE = { Rico: 1, Luna: 2, Tank: 7, Kenji: 5, Zoé: 3, Dex: 6, Milo: 4, Ines: 2 };       // each bot plays its own build
 function tips() { const p = store.get('plays', 0); store.set('plays', p + 1); if (p > 3) return; const c = document.body.classList; if (c.contains('touch')) hint(p % 2 ? 'Défenseur collé : *écarte-toi* avec un move avant de tirer' : '*Moves* : tourne le stick. *Alley-oop* : en courant au panier', 6); else if (c.contains('pad')) hint('*Stick droit* moves   *X* tirer   *B* dunker   *Y* alley-oop', 7); else hint('*ZQSD* courir   *Espace* tirer   *Flèches* moves   *E* dunker   *C* alley-oop', 8); }
+// two against two: a mate and two opponents, all from the computer
+export function duo(again) { leave(); const L = again && trio || [...BOTS].sort(() => Math.random() - .5).slice(0, 3); trio = L; dress(); const [a, b, c] = L, thin = h => GFX.level < 2 && THIN[h] || h, one = o => ({ look: { ...o[1], hair: thin(o[1].hair), dunk: pick(CAT.dunk).id }, build: MODELS[STYLE[o[0]] ?? 0].b, name: o[0] }); start('match', { foe: one(a).look, name: `${a[0]} et ${b[0]}`, build: one(a).build, duo: [one(c), one(b), a[0]] }); hint(document.body.classList.contains('touch') ? '*Passe* pour donner le ballon à ' + c[0] + '. Sans le ballon, *Appel* pour le demander' : document.body.classList.contains('pad') ? '*A* passer   *X* tirer   *B* dunker   *Y* alley-oop' : '*X* passer ou demander le ballon   *Espace* tirer   *E* dunker', 7); }
+let trio = null; const THIN = { hightop: 'twists', spikes: 'twists', space: 'sbraid', waves: 'rows', afro: 'rows' };   // four players at once on a phone: the haircuts made of very many strands are worn thinner
 export function bot(again) { leave(); const o = again && lastBot || pick(BOTS.filter(b => b !== lastBot)); lastBot = o; dress(); start('match', { foe: { ...o[1], dunk: pick(CAT.dunk).id }, name: `${o[0]} (bot)`, build: MODELS[STYLE[o[0]] ?? 0].b }); tips(); }
 export function solo() { leave(); dress(); start('solo'); tips(); }
 export function quit() { const n = M.loot || 0; M.loot = 0; leave(); $('stop').hidden = $('over').hidden = true; menu(); gain(n); show('home'); court(S.map); topbar(); hallo(); }
@@ -261,22 +266,27 @@ export function quit() { const n = M.loot || 0; M.loot = 0; leave(); $('stop').h
 const reports = () => { const on = M.mode === 'net' && foe?.tag; for (const id of ['rp1', 'rp2']) reportBox($(id), on ? foe : null); };
 export function topbar() { $('top').hidden = !(M.mode === 'menu' || !$('stop').hidden || !$('over').hidden); if (!$('stop').hidden || !$('over').hidden) reports(); }
 export function over(won, forfeit) {
-  if (!M.over) return; const net_ = M.mode === 'net', [a, b] = M.score, bonus = net_ ? (won ? (forfeit ? 100 : 250) : 80) : won ? [100, 160, 240][M.level] : 40, n = (M.loot || 0) + bonus; M.loot = 0; if (won) S.wins++; $('ot').textContent = won ? 'Gagné !' : 'Perdu'; $('os').textContent = `${a} : ${b}`; $('od').textContent = forfeit ? 'Victoire par abandon.' : won ? 'Le terrain est à toi.' : 'Prends ta revanche.'; $('ol').textContent = `+${fmt(n)} pièces`; $('again').textContent = net_ ? 'Revanche' : 'Rejouer'; $('again').disabled = net_ && !link; $('over').hidden = false; topbar(); gain(n); snd.coin(); $('again').focus({ preventScroll: true });
+  if (!M.over) return; const net_ = M.mode === 'net', [a, b] = M.score, bonus = net_ ? (won ? (forfeit ? 100 : 250) : 80) : won ? [100, 160, 240][M.level] : 40, n = (M.loot || 0) + bonus; M.loot = 0; if (won) S.wins++; $('ot').textContent = won ? 'Gagné !' : 'Perdu'; $('os').textContent = `${a} : ${b}`; $('od').textContent = forfeit ? 'Victoire par abandon.' : won ? 'Le terrain est à toi.' : 'Prends ta revanche.'; $('ol').textContent = `+${fmt(n)} pièces`; $('again').textContent = net_ ? 'Revanche' : 'Rejouer'; $('again').disabled = net_ && !link; $('obox').replaceChildren(book()); $('over').hidden = false; innerWidth > innerHeight ? shift(.29, 0) : shift(0, -.24); topbar(); gain(n); snd.coin(); $('again').focus({ preventScroll: true });
 }
-export function again() { if (M.mode === 'net') { if (!link) return; $('again').disabled = true; $('od').textContent = 'On attend l’autre joueur…'; link.ready(); } else { $('over').hidden = true; topbar(); bot(true); } }
+// the pause and the end of a match: the same table
+const book = () => sheet(M.st, M.mode === 'solo' ? [['Toi', [hero]]] : M.duo ? [['Toi', [hero]], [M.mate.name, [M.mate]], ['Eux', M.squad.filter(p => p.side)]] : [['Toi', [hero]], [M.foeName, [rival]]], M.mode === 'solo');
+function page(k) { for (const b of $('pgt').children) b.setAttribute('aria-selected', b.dataset.p === k); $('stats').hidden = k !== 'stats'; $('keys').hidden = k !== 'keys'; }
+export function paused() { const s = Math.max(0, Math.ceil(M.clock)); $('stitle').textContent = 'Pause'; $('resume').textContent = 'Reprendre'; $('quit').hidden = $('stcam').hidden = $('stopt').hidden = $('pgt').hidden = false; $('stnow').textContent = M.mode === 'solo' ? 'Entraînement' : `${M.score[0]} : ${M.score[1]}   ${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; $('stats').replaceChildren(book()); page('stats'); }
+export function again() { if (M.mode === 'net') { if (!link) return; $('again').disabled = true; $('od').textContent = 'On attend l’autre joueur…'; link.ready(); } else { $('over').hidden = true; topbar(); M.duo ? duo(true) : bot(true); } }
 
 // ------------------------------------------------------------------ gamepad focus
-const top = () => !$('ban').hidden ? null : camOpen() ? $('camset') : !$('stop').hidden ? $('stop') : !$('over').hidden ? $('over') : M.mode === 'menu' ? $(screen) : null;
+const top = () => !$('ban').hidden ? null : camOpen() ? $('camset') : optOpen() ? $('optset') : !$('stop').hidden ? $('stop') : !$('over').hidden ? $('over') : M.mode === 'menu' ? $(screen) : null;
 export const nav = {
   move(dx, dz) { const T = top(); if (!T) return; const L = [...T.querySelectorAll('button,input:not([type=color])')].filter(e => !e.disabled && e.offsetParent), a = document.activeElement; if (!L.includes(a)) { L[0]?.focus(); return; } const r = a.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; let b = null, s = 1e9; for (const e of L) { if (e === a) continue; const q = e.getBoundingClientRect(), ex = q.x + q.width / 2 - x, ey = q.y + q.height / 2 - y, f = ex * dx + ey * dz, o = Math.abs(ex * dz) + Math.abs(ey * dx); if (f < 6) continue; const k = f + o * 2.4; if (k < s) { s = k; b = e; } } if (b) { b.focus(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); snd.click(); } },
-  ok() { const a = document.activeElement, T = top(); if (T && a && T.contains(a)) a.click(); else this.move(0, 1); }, back() { if (camOpen()) return closeCam(); if (!$('stop').hidden) { if (M.mode === 'menu') $('stop').hidden = true; else pause(false); topbar(); } else if (M.mode === 'menu' && screen !== 'home') home(); },
+  ok() { const a = document.activeElement, T = top(); if (T && a && T.contains(a)) a.click(); else this.move(0, 1); }, back() { if (camOpen()) return closeCam(); if (optOpen()) return closeOpt(); if (!$('stop').hidden) { if (M.mode === 'menu') $('stop').hidden = true; else pause(false); topbar(); } else if (M.mode === 'menu' && screen !== 'home') home(); },
 };
 export function boot() {
+  $('toopt').onclick = $('stopt').onclick = () => { snd.click(); openOpt(); }; $('pgt').onclick = e => { const b = e.target.closest('button'); if (b) { snd.click(); page(b.dataset.p); } };
   setCam(S.cam); $('tocam').onclick = $('stcam').onclick = () => { snd.click(); openCam(); };
   if (!S.nick) S.nick = 'Joueur' + (100 + Math.random() * 900 | 0); coins();
-  $('play1').onclick = () => { quick(); }; mapCards(); codeCard(); $('playbot').onclick = () => bot(); $('playsolo').onclick = solo; $('toward').onclick = () => openWard(); $('toshop').onclick = () => openShop(); $('tobuild').onclick = () => { creator(); openBuild(); }; $('tomod').onclick = () => openMod(); $('togym').onclick = () => { snd.click(); openGym(); }; for (const b of document.querySelectorAll('.back')) b.onclick = () => { snd.click(); home(); };
-  $('rand').onclick = () => { S.look = clean({ ...S.look, ...shuffle(owned, S.look.bd), skin: 'custom' }); set('skin', 'custom'); }; $('help').onclick = () => { $('stitle').textContent = 'Commandes'; $('resume').textContent = 'Compris'; $('quit').hidden = $('stcam').hidden = true; $('stop').hidden = false; }; $('resume').onclick = () => { if (M.mode === 'menu') $('stop').hidden = true; else pause(false); topbar(); }; $('quit').onclick = $('quit2').onclick = quit; $('again').onclick = again; $('pause').onclick = () => { pause($('stop').hidden); topbar(); };
-  $('mute').onclick = () => { snd.wake(); snd.set(!snd.on); }; snd.set(snd.on); const lvl = v => { M.level = v; store.set('level', v); for (const b of $('lvl').children) b.setAttribute('aria-checked', +b.dataset.v === v); }; $('lvl').onclick = e => { const b = e.target.closest('button'); if (b) { snd.click(); lvl(+b.dataset.v); } }; lvl(M.level);
+  $('play1').onclick = () => { quick(); }; mapCards(); codeCard(); $('playbot').onclick = () => bot(); $('playsolo').onclick = solo; $('playduo').onclick = () => duo(); $('toward').onclick = () => openWard(); $('toshop').onclick = () => openShop(); $('tobuild').onclick = () => { creator(); openBuild(); }; $('tomod').onclick = () => openMod(); $('togym').onclick = () => { snd.click(); openGym(); }; for (const b of document.querySelectorAll('.back')) b.onclick = () => { snd.click(); home(); };
+  $('rand').onclick = () => { S.look = clean({ ...S.look, ...shuffle(owned, S.look.bd), skin: 'custom' }); set('skin', 'custom'); }; $('help').onclick = () => { $('stitle').textContent = 'Commandes'; $('resume').textContent = 'Retour'; $('quit').hidden = $('stcam').hidden = $('stopt').hidden = $('pgt').hidden = true; $('stnow').textContent = ''; page('keys'); $('stop').hidden = false; }; $('resume').onclick = () => { if (M.mode === 'menu') $('stop').hidden = true; else pause(false); topbar(); }; $('quit').onclick = $('quit2').onclick = quit; $('again').onclick = again; $('pause').onclick = () => { pause($('stop').hidden); topbar(); };
+  $('mute').onclick = () => { snd.wake(); snd.set(!snd.on); }; snd.set(snd.on); const lvl = v => { M.level = v; store.set('level', v); for (const b of $('lvl').children) b.setAttribute('aria-checked', +b.dataset.v === v); }; $('lvl').onclick = e => { const b = e.target.closest('button'); if (!b) return; snd.click(); if (b.getAttribute('aria-checked') === 'true') bot(); else lvl(+b.dataset.v); }; lvl(M.level);
   let drag = null; const c = $('c'); c.addEventListener('pointerdown', e => { if (M.mode === 'menu') drag = [e.pointerId, e.clientX, stage.spin]; }); addEventListener('pointermove', e => { if (drag && e.pointerId === drag[0]) stage.spin = drag[2] - (e.clientX - drag[1]) * .009; }); addEventListener('pointerup', () => drag = null); addEventListener('resize', () => { if (camOpen()) camPlace(); else if (M.tour) gymPlace(); else if (M.mode === 'menu') frameStage(); });
   hero.setBuild(S.builds[S.bi]); show('home');
 }
