@@ -70,7 +70,7 @@ export function paintTop(g, W, H, l) {                         // front 0-.4, ba
     else { word(g, nf, F, y(chest ? 1.470 : 1.455), (chest ? .046 : .062) * m, a, b, chest ? 0 : 10, .285 * m); if (kf) chest ? low() : num(F, 1.335, .135); word(g, nb, B, y(1.545), .050 * m, a, b, 0, .27 * m); if (kb) num(B, 1.385, .225); }
   }
   if (!l.bare && !e.quiet && !e.back && l.own !== 'crop' && l.own !== 'fit') crest(g, F + .105 * m, y(1.545), .013 * m, a); void thin;
-  if (/jersey|tank/.test(l.top) && !l.own) { g.fillStyle = 'rgba(0,0,0,.20)'; const w = .085 * m; g.fillRect(F + .045 * m, y(1.055), w, .040 * m); g.fillStyle = a; g.font = `${.014 * m}px Graduate, Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HOOP CITY', F + .045 * m + w / 2, y(1.055) + .020 * m, w * .9); }
+  if (/jersey|tank/.test(l.top) && !l.own) { const w = .085 * m; g.strokeStyle = g.fillStyle = a; g.globalAlpha = .8; g.lineWidth = .0012 * m; g.strokeRect(F + .045 * m, y(1.055) + .008 * m, w, .024 * m); g.font = `${.014 * m}px Graduate, Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HOOP CITY', F + .045 * m + w / 2, y(1.055) + .020 * m, w * .9); g.globalAlpha = 1; }
 }
 export function crest(g, x, y, r, col) { g.save(); g.translate(x, y); g.fillStyle = col; g.beginPath(); g.moveTo(-r, -r * .7); g.quadraticCurveTo(-r * .7, .1 * r, 0, .1 * r); g.quadraticCurveTo(r * .7, .1 * r, r, -r * .7); g.quadraticCurveTo(r * .5, -r * .25, r * .32, -r * .25); g.lineTo(0, r * .9); g.lineTo(-r * .32, -r * .25); g.quadraticCurveTo(-r * .5, -r * .25, -r, -r * .7); g.fill(); g.restore(); }
 export function paintBot(g, W, H, l) {                         // left leg 0-.5, right leg .5-1, v 0 at the hem
