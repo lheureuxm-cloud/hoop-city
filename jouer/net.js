@@ -1,7 +1,7 @@
 // Online play over the page's shared room: presence only (absolute state), so a lost message never matters.
 import { clean } from './cat.js';
 import { tidyBuild } from './build.js';
-export const VER = 7;                                                   // both players must run the same version of the game
+export const VER = 8;                                                   // both players must run the same version of the game
 const CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', rid = (n = 4) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => CODE[b % CODE.length]).join('');
 export const cleanCode = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
 export const newCode = () => rid(4);
