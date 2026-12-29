@@ -30,16 +30,19 @@
 
 <main class="screen" id="home" hidden>
   <div class="brand"><h1>Hoop <span>City</span></h1><div id="who"><span id="wn"></span><small id="wb"></small><small id="ww"></small></div></div>
-  <div class="hub">
-    <button class="tl a" id="play1"><img src="assets/t_duel.jpg" alt=""><span class="lb"><b>Jouer un 1v1</b><small>En ligne, contre un joueur au hasard</small></span></button>
+  <nav class="tabs" id="htabs" role="tablist"><button role="tab" data-h="play" aria-selected="true">Jouer</button><button role="tab" data-h="me" aria-selected="false">Mon joueur</button><button role="tab" data-h="maps" aria-selected="false">Terrain</button></nav>
+  <div class="deck" id="hplay">
     <div class="tl b"><img src="assets/t_bot.jpg" alt=""><button class="lb" id="playbot"><b>Contre l’ordi</b></button><div class="seg" role="radiogroup" aria-label="Niveau de l’ordi" id="lvl"><button role="radio" data-v="0">Débutant</button><button role="radio" data-v="1">Pro</button><button role="radio" data-v="2">Légende</button></div></div>
+    <button class="tl a" id="play1"><img src="assets/t_duel.jpg" alt=""><span class="lb"><b>1v1 en ligne</b><small>Contre un joueur au hasard</small></span></button>
     <button class="tl c" id="playduo"><img src="assets/t_duo.jpg" alt=""><span class="lb"><b>2 contre 2</b><small>Avec un coéquipier</small></span></button>
-    <button class="tl d" id="playsolo"><img src="assets/t_solo.jpg" alt=""><span class="lb"><b>Entraînement</b></span></button>
-    <button class="tl e" id="toward"><img src="assets/t_ward.jpg" alt=""><span class="lb"><b>Vestiaire</b></span></button><button class="tl e" id="toshop"><img src="assets/t_shop.jpg" alt=""><span class="lb"><b>Boutique</b></span></button><button class="tl e" id="tobuild"><img src="assets/t_build.jpg" alt=""><span class="lb"><b>Build</b></span></button><button class="tl e" id="togym"><img src="assets/t_gym.jpg" alt=""><span class="lb"><b>Gymnase</b></span></button>
+    <button class="tl d" id="playsolo"><img src="assets/t_solo.jpg" alt=""><span class="lb"><b>Entraînement</b><small>Seul, sans chrono</small></span></button>
   </div>
+  <div class="deck" id="hme" hidden>
+    <button class="tl e" id="toward"><img src="assets/t_ward.jpg" alt=""><span class="lb"><b>Vestiaire</b><small>Tenues, coiffures, gestes</small></span></button><button class="tl e" id="tobuild"><img src="assets/t_build.jpg" alt=""><span class="lb"><b>Build</b><small>Taille, notes, badges</small></span></button><button class="tl e" id="toshop"><img src="assets/t_shop.jpg" alt=""><span class="lb"><b>Boutique</b><small>Skins, dunks, ballons</small></span></button><button class="tl e" id="togym"><img src="assets/t_gym.jpg" alt=""><span class="lb"><b>Gymnase</b><small>À décorer</small></span></button>
+  </div>
+  <div class="deck" id="maps" role="radiogroup" aria-label="Terrain" hidden></div>
   <div id="invite" aria-label="Jouer avec un ami"></div>
-  <div class="foot"><div id="maps" role="radiogroup" aria-label="Terrain"></div>
-  <div class="more"><button id="help">Commandes</button><button id="tocam">Caméra</button><button id="toopt">Options</button><button id="tomod" hidden>Menu créateur</button></div></div>
+  <div class="foot"><div class="more"><button id="help">Commandes</button><button id="tocam">Caméra</button><button id="toopt">Options</button><button id="tomod" hidden>Menu créateur</button></div></div>
 </main>
 
 <section class="screen panel" id="ward" hidden><header><button class="btn small alt back">Retour</button><h2>Vestiaire</h2><button class="btn small alt" id="rand">Au hasard</button></header><nav class="tabs" id="wtabs" role="tablist"></nav><div class="body" id="wbody"></div><footer class="buy" id="wbuy" hidden></footer></section>
@@ -65,6 +68,7 @@
   <p class="note">Un défenseur collé rend le tir très difficile : écarte-toi avec un move avant de tirer. Plus tu es loin, moins ça rentre, et du milieu du terrain c’est presque impossible. Tu as 14 secondes pour tirer. Courir et dribbler sans arrêt fatigue : la barre sous ton nom montre ton souffle. Ton build change la zone verte, ta vitesse et la distance d’où tu dunkes.</p></div></div></div></section>
 <section class="sheet" id="over" hidden><div class="card end"><aside><h2 id="ot">Gagné</h2><div class="big num" id="os">0 : 0</div><p id="od"></p><div class="loot"><i class="coin"></i><b id="ol">0</b></div><div class="row"><button class="btn" id="again">Rejouer</button><button class="btn alt" id="quit2">Menu</button></div><div class="row rp" id="rp2"></div></aside><div id="obox"></div></div></section>
 <section class="sheet" id="ban" role="alertdialog" aria-labelledby="bant" hidden><div class="card"><h2 id="bant">Tu es banni</h2><p id="banw"></p><p class="note">Si c’est une erreur, donne ton nom complet au créateur du jeu :</p><b id="bann"></b></div></section>
+<div id="intro" hidden><div class="ic"><span class="num"></span><div><small></small><b></b><p></p></div></div><i>Appuie pour passer</i></div>
 <div id="toast" role="status"></div><div id="wipe"></div>
 <div id="load"><h1>Hoop <span>City</span></h1><div id="bar"><i></i></div><div id="lt">Chargement</div></div>
 <script src="relay.js"></script>
