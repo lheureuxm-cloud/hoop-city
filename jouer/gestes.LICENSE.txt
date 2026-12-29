@@ -5,6 +5,11 @@ Une partie des mouvements vient des captures distribuées avec :
 - SkillMimic-V2, https://github.com/Ingrid789/SkillMimic-V2
 Licence Apache 2.0, texte ci-dessous.
 
+La position de défense, les glissements et l'interception viennent de :
+- « Learning to Ball: Composing Policies for Long-Horizon Basketball Moves », Pei Xu et al.,
+  https://github.com/xupei0610/basketball (fichiers defense_nofinger)
+Licence MIT, texte tout en bas.
+
 Fichiers modifiés pour Hoop City : mouvements adaptés à un autre squelette, coupés,
 redressés vers le panier, bras corrigés, mis à 30 images par seconde, et réunis
 dans un seul fichier avec d'autres mouvements.
@@ -212,3 +217,27 @@ dans un seul fichier avec d'autres mouvements.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2025 徐霈 (Pei Xu)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
